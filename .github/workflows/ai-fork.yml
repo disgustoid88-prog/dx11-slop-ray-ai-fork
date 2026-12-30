@@ -1,0 +1,58 @@
+name: DX11 Slop-Ray AI Fork
+
+# Builds AnomalyDX11AVX-AI.exe on every push to a slopray-ai* branch. The exe is under "Artifacts" on the page of the run.
+on:
+  push:
+    branches: [ "slopray-ai*" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 350
+    steps:
+    - name: Configure Pagefile
+      uses: al-cheb/configure-pagefile-action@v1.3
+      with:
+        minimum-size: 8GB
+        maximum-size: 8GB
+        disk-root: "C:"
+
+    - name: Checkout repo
+      uses: actions/checkout@v4
+      with:
+        submodules: recursive
+
+    - name: setup-msbuild
+      uses: microsoft/setup-msbuild@v2
+      with:
+        msbuild-architecture: "x64"
+
+    # A part of the projects asks for the VS 2026 tools (v145); v143 is what Slop-Ray itself is built with.
+    - name: Build DX11-AVX
+      shell: cmd
+      run: msbuild src\engine-vs2022.sln /m /nologo /v:m /p:Configuration=DX11-AVX /p:Platform=x64 /p:PlatformToolset=v143
+
+    - name: Rename the exe
+      shell: pwsh
+      run: |
+        New-Item -ItemType Directory -Force out, out_pdb | Out-Null
+        Copy-Item _build/_game/bin_dbg/AnomalyDX11AVX.exe out/AnomalyDX11AVX-AI.exe
+        Copy-Item _build/_game/bin_dbg/AnomalyDX11AVX.pdb out_pdb/
+
+    - uses: actions/upload-artifact@v4
+      with:
+        name: AnomalyDX11AVX-AI
+        path: out/
+        if-no-files-found: error
+        retention-days: 30
+
+    - uses: actions/upload-artifact@v4
+      with:
+        name: AnomalyDX11AVX-AI-pdb
+        path: out_pdb/
+        if-no-files-found: warn
+        retention-days: 30
