@@ -153,6 +153,7 @@ public:
 	bool GetSVPCameraMatrix(); // pip SVP readiness, a fresh captured lens is present
 
 	virtual void UpdateCL();
+	virtual BOOL AlwaysTheCrow(); // AI fork: full_rate (slopray_ai.cpp)
 	virtual void shedule_Update(u32 dt);
 
 	virtual void renderable_Render(IDSGraphManager* DM);

@@ -1306,6 +1306,7 @@
     <ClInclude Include="HudItem.h" />
     <ClInclude Include="bodycam_authored_key.h" />
     <ClInclude Include="bodycam_npc_handling.h" />
+    <ClInclude Include="slopray_ai.h" />
     <ClInclude Include="bodycam_npc_rules.h" />
     <ClInclude Include="bodycam_script_look_queue.h" />
     <ClInclude Include="bodycam_camera_stop.h" />
@@ -3208,6 +3209,10 @@
     <ClCompile Include="AI_PhraseDialogManager.cpp" />
     <ClCompile Include="ai_sounds.cpp" />
     <ClCompile Include="ai_space.cpp" />
+    <ClCompile Include="slopray_ai.cpp">
+      <PrecompiledHeaderFile>pch_script.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)$(ProjectName)_script.pch</PrecompiledHeaderOutputFile>
+    </ClCompile>
     <ClCompile Include="ai_stalker_alife.cpp" />
     <ClCompile Include="alife_anomalous_zone.cpp" />
     <ClCompile Include="alife_combat_manager.cpp" />

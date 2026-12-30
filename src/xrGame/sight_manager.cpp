@@ -16,6 +16,7 @@
 #include "stalker_animation_manager.h"
 #include "weapon.h"
 #include "bodycam_npc_handling.h"
+#include "slopray_ai.h"
 
 using MonsterSpace::SBoneRotation;
 
@@ -260,10 +261,12 @@ void CSightManager::update()
 
 		if (!m_turning_in_place)
 		{
+			float max_left_angle = m_max_left_angle, max_right_angle = m_max_right_angle;
+			SlopRayAI::TurnLimits(object(), max_left_angle, max_right_angle); // AI fork: turn_angle, clip_turn
 			if (angle_difference(object().movement().m_body.current.yaw, object().movement().m_head.current.yaw) > (
 				left_angle(-object().movement().m_head.current.yaw, -object().movement().m_body.current.yaw)
-					? m_max_left_angle
-					: m_max_right_angle))
+					? max_left_angle
+					: max_right_angle))
 			{
 				m_turning_in_place = true;
 				//			Msg				("%6d started turning in place",Device.dwTimeGlobal);

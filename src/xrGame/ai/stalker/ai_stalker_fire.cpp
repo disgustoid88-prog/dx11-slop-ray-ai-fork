@@ -28,6 +28,7 @@
 #include "../../entitycondition.h"
 #include "../../sound_player.h"
 #include "../../cover_point.h"
+#include "../../slopray_ai.h"
 #include "../../agent_member_manager.h"
 #include "../../agent_location_manager.h"
 #include "../../danger_cover_location.h"
@@ -199,7 +200,10 @@ void CAI_Stalker::g_fireParams(const CHudItem* pHudItem, Fvector& P, Fvector& D)
 		if (sniper_fire_mode())
 			D.setHP(-movement().m_head.target.yaw, -movement().m_head.target.pitch);
 		else
+		{
 			D = weapon->get_LastFD();
+			SlopRayAI::ClipAim(*this, D); // AI fork: clip_aim
+		}
 		VERIFY(!fis_zero(D.square_magnitude()));
 
 		return;
@@ -1144,7 +1148,7 @@ float CAI_Stalker::missile_throw_force()
 
 void CAI_Stalker::compute_throw_miss(u32 const vertex_id)
 {
-	float const throw_miss_radius = ::Random.randF(2.f, 5.f);
+	float const throw_miss_radius = SlopRayAI::ThrowMiss(*this, ::Random.randF(2.f, 5.f)); // AI fork: throw_miss
 	u32 const try_count = 6;
 
 	CLevelGraph const& level_graph = ai().level_graph();
@@ -1162,8 +1166,9 @@ void CAI_Stalker::compute_throw_miss(u32 const vertex_id)
 	}
 }
 
-void CAI_Stalker::throw_target_impl(const Fvector& position, CObject* throw_ignore_object)
+void CAI_Stalker::throw_target_impl(const Fvector& engine_position, CObject* throw_ignore_object)
 {
+	Fvector const position = SlopRayAI::ThrowPoint(*this, engine_position); // AI fork: set_throw_point
 	float distance_to_sqr = position.distance_to_sqr(m_throw_target_position);
 	m_throw_actual = m_throw_actual && (distance_to_sqr < _sqr(.1f));
 	m_throw_target_position = position;
@@ -1178,7 +1183,8 @@ void CAI_Stalker::throw_target(const Fvector& position, CObject* throw_ignore_ob
 void CAI_Stalker::throw_target(const Fvector& position, u32 const vertex_id, CObject* throw_ignore_object)
 {
 	throw_target_impl(position, throw_ignore_object);
-	compute_throw_miss(vertex_id);
+	if (!SlopRayAI::HasThrowPoint(*this)) // vertex_id belongs to the enemy, not to the point
+		compute_throw_miss(vertex_id);
 }
 
 // delete this function!!!!
@@ -1272,7 +1278,7 @@ void CAI_Stalker::update_throw_params()
 		30.f, 40.f, 50.f, 60.f
 	};
 	VERIFY(g_SingleGameDifficulty < sizeof(distances)/sizeof(distances[0]));
-	float const max_distance = distances[g_SingleGameDifficulty];
+	float const max_distance = SlopRayAI::ThrowMax(*this, distances[g_SingleGameDifficulty]); // AI fork: throw_max
 
 	// computing velocity with minimum magnitude
 	m_throw_velocity.sub(m_throw_target_position, m_throw_position);
@@ -1287,12 +1293,14 @@ void CAI_Stalker::update_throw_params()
 		return;
 	}
 
-	float time = ThrowMinVelTime(m_throw_velocity, physics_world()->Gravity());
+	float time = SlopRayAI::ThrowTime(*this, m_throw_velocity, physics_world()->Gravity(),
+	                                  ThrowMinVelTime(m_throw_velocity, physics_world()->Gravity())); // AI fork: throw_angle
 	TransferenceToThrowVel(m_throw_velocity, time, physics_world()->Gravity());
 
 	check_throw_trajectory(time);
 
-	m_throw_velocity.mul(::Random.randF(.75f, 1.25f));
+	float const spread = SlopRayAI::ThrowSpread(*this, .25f); // AI fork: throw_spread
+	m_throw_velocity.mul(::Random.randF(1.f - spread, 1.f + spread));
 }
 
 void CAI_Stalker::on_throw_completed()

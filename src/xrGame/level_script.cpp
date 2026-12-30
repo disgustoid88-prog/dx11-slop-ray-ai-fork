@@ -12,6 +12,7 @@
 #include "../xrEngine/LightAnimLibrary.h"
 #include "level.h"
 #include "actor.h"
+#include "slopray_ai.h"
 #include "script_game_object.h"
 #include "patrol_path_storage.h"
 #include "xrServer.h"
@@ -3350,6 +3351,8 @@ bool get_arm_ik_enabled(u8 hand)
 
 void CLevel::script_register(lua_State* L)
 {
+	SlopRayAI::script_register(L); // AI fork: the module slopray_ai
+
 	module(L)
 		[
 			class_<CEnvDescriptor>("CEnvDescriptor")

@@ -71,6 +71,7 @@
 #include "debug_text_tree.h"
 #endif
 #include "hud_model_prefetch.h"
+#include "slopray_ai.h"
 extern ENGINE_API bool g_dedicated_server;
 extern ENGINE_API BOOL	g_bootComplete;
 
@@ -300,6 +301,7 @@ CLevel::~CLevel()
     PROF_EVENT("CLevel::~CLevel");
     //crash_saving::save_impl = nullptr; // CLevel not available, disable crash save
     FirstPerson::Reset();
+    SlopRayAI::Reset(); // AI fork
     hud_model_prefetch_wait();
     xr_delete(g_player_hud);
     delete_data(m_script_attachments);

@@ -13,6 +13,7 @@
 #include "../../AI_PhraseDialogManager.h"
 #include "../../step_manager.h"
 #include "../../../xrServerEntities/script_export_space.h"
+#include "../../slopray_ai.h"
 
 #ifdef DEBUG
 	template <typename _object_type>
@@ -837,7 +838,11 @@ private:
 	float m_fire_queue_size_k;
 	float m_fire_queue_interval_k;
 
+	SlopRayAI::Values m_slopray_ai_values; // AI fork: his own values (slopray_ai.h)
+
 public:
+	IC SlopRayAI::Values& slopray_ai_values() { return m_slopray_ai_values; }
+	IC const SlopRayAI::Values& slopray_ai_values() const { return m_slopray_ai_values; }
 	IC void sniper_update_rate(bool value);
 	IC bool sniper_update_rate() const;
 	IC void sniper_fire_mode(bool value);
