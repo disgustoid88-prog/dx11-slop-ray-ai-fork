@@ -1,6 +1,7 @@
 #include "pch_script.h"
 
 #include "WeaponMagazined.h"
+#include "slopray_ai.h"
 #include "gunfire_tails.h"
 #include "actor.h"
 #include "Scope.h"
@@ -774,6 +775,9 @@ void CWeaponMagazined::state_Fire(float dt)
 
 		if (!E->g_stateFire())
 			StopShooting();
+
+		if (IsWorking() && SlopRayAI::HoldShot(H_Parent(), d)) // AI fork: hold_shot
+			return;
 
 		if (m_iShotNum == 0)
 		{

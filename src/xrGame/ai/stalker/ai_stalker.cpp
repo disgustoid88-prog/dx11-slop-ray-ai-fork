@@ -1068,6 +1068,7 @@ void CAI_Stalker::UpdateCL()
 			{
 				{
 					VERIFY(!m_pPhysicsShell);
+					SlopRayAI::ApplyOrderLook(*this); // AI fork: order
 					try
 					{
 						sight().update();
@@ -1336,6 +1337,7 @@ void CAI_Stalker::Think()
 			if (!g_Alive())
 				return;
 
+			SlopRayAI::ApplyOrder(*this); // AI fork: order
 			//	try {
 			movement().update(update_delta);
 			//	}

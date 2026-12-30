@@ -6,4 +6,4 @@
 
 // what this engine calls itself in logs, so crashes are not reported as upstream Quark's
 #define SLOPRAY_ENGINE_VERSION_STRING "0.8.0-dev"
-#define SLOPRAY_ENGINE_VERSION "DX11 Slop-Ray AI Fork v1 / Slop-Ray Engine v" SLOPRAY_ENGINE_VERSION_STRING " (" QUARK_ENGINE_VERSION " based)"
+#define SLOPRAY_ENGINE_VERSION "DX11 Slop-Ray AI Fork v2 / Slop-Ray Engine v" SLOPRAY_ENGINE_VERSION_STRING " (" QUARK_ENGINE_VERSION " based)"
